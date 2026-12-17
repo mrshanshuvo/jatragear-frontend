@@ -1,207 +1,93 @@
-# GearUp Frontend - L2B7A5
-A modern frontend for a sports and outdoor equipment rental platform. GearUp allows customers to discover and rent equipment, providers to manage their inventory, and admins to manage the platform.
+# GearUp (JatraGear) — Frontend
 
-## Overview
+Next.js 16 (App Router) + React 19 + TypeScript frontend for the **GearUp** sports and outdoor equipment rental platform, providing public gear browsing, authentication, and role-based dashboards for Customers, Providers, and Admins.
 
-GearUp provides a simple and responsive interface for managing sports and outdoor equipment rentals.
+## Table of Contents
 
-The frontend includes dedicated experiences for:
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Application Routes](#application-routes)
+- [Architecture](#architecture)
+- [Prerequisites](#prerequisites)
+- [Installation & Setup](#installation--setup)
+- [Environment Variables](#environment-variables)
+- [Available Scripts](#available-scripts)
+- [Deployment](#deployment)
 
-* **Customers** — Browse gear, place rental orders, make payments, and manage rentals.
-* **Providers** — Manage gear inventory and rental orders.
-* **Admins** — Manage users, gear, categories, and rental activities.
+## Key Features
 
-## Features
+- **Public Catalog & Booking**: Landing page (`HeroSection`, `HowItWorksSection`, `FeaturedGearSection`, `ProviderCtaSection`, `TestimonialsSection`, `FaqSection`), gear catalog (`/gear`), gear detail and booking (`/gear/[id]`), plus `/contact`, `/privacy`, and `/terms`.
+- **Authentication & Edge Route Guard (`src/proxy.ts`, `src/stores/authStore.ts`)**: Persisted Zustand auth store (`gearup-auth`) with cookie-synced JWT (`accessToken`), automatic silent refresh on `401` (`POST /auth/refresh-token`), and role-based route protection for `/dashboard/admin`, `/dashboard/provider`, and `/dashboard/customer`.
+- **Customer Dashboard**: Order tracking (`/dashboard/customer/orders`), order details with `StripePaymentModal.tsx`, review submission (`ReviewModal.tsx`), and profile management.
+- **Provider Dashboard**: Gear inventory list, create new gear (`/dashboard/provider/gear/new`), edit gear (`/dashboard/provider/gear/[id]/edit`), incoming rental orders, and profile management.
+- **Admin Dashboard**: Manage categories, gear catalog, rentals, users, and profile.
 
-### Public
+## Technology Stack
 
-* Browse available sports and outdoor gear
-* Search and filter equipment
-* Filter by category, price, brand, and availability
-* View detailed gear information
-* Responsive design for mobile, tablet, and desktop
+| Layer | Technology |
+| --- | --- |
+| **Framework** | Next.js 16 (`next@16.2.12`, App Router), React 19, TypeScript 5 |
+| **Styling & UI** | Tailwind CSS 4, `shadcn`, `@base-ui/react`, Lucide React, `next-themes`, Sonner |
+| **State & Data** | Zustand 5 (`persist`), TanStack React Query 5, Axios, `js-cookie`, React Hook Form + Zod 4 |
+| **Payments** | Stripe (`@stripe/react-stripe-js`, `@stripe/stripe-js`) |
+| **Code Quality** | ESLint, Prettier (`prettier-plugin-tailwindcss`), Husky, `lint-staged` |
+| **Deployment** | Vercel (`vercel.json`, `framework: "nextjs"`) |
 
-### Customer
+## Application Routes
 
-* Register and login
-* Browse and search gear
-* View gear details
-* Select rental dates
-* Add equipment to rental orders
-* Checkout and make payments
-* View rental history
-* Track rental status
-* View payment status
-* Leave reviews after returning gear
-* Manage profile
+- **Public (`src/app/(public)/`)**: `/`, `/gear`, `/gear/[id]`, `/contact`, `/privacy`, `/terms`
+- **Auth & Payment**: `/auth/login`, `/auth/register`, `/payment/success`, `/payment/cancel`
+- **Dashboard (`src/app/dashboard/`)**:
+  - Customer: `/dashboard/customer`, `/dashboard/customer/orders`, `/dashboard/customer/orders/[id]`, `/dashboard/customer/profile`
+  - Provider: `/dashboard/provider`, `/dashboard/provider/gear`, `/dashboard/provider/gear/new`, `/dashboard/provider/gear/[id]/edit`, `/dashboard/provider/orders`, `/dashboard/provider/profile`
+  - Admin: `/dashboard/admin`, `/dashboard/admin/categories`, `/dashboard/admin/gear`, `/dashboard/admin/rentals`, `/dashboard/admin/users`, `/dashboard/admin/profile`
 
-### Provider
+## Architecture
 
-* Provider authentication
-* Manage gear inventory
-* Add new gear
-* Edit gear information
-* Remove gear
-* Manage stock and availability
-* View incoming rental orders
-* Update rental order status
+`src/app/layout.tsx` wraps the application in `AppProviders` (`QueryClientProvider`, `ThemeProvider`, `Toaster`). Domain API calls are organized into `src/services/*.service.ts` and React Query hooks (`src/hooks/use*.ts`) backed by `axiosInstance` (`src/lib/axios.ts`).
 
-### Admin
+## Prerequisites
 
-* Admin dashboard
-* Manage users
-* Activate or suspend users
-* Manage gear listings
-* Manage categories
-* View rental orders
-* Monitor platform activities
+- **Node.js** `20+`
+- Running instance of [`jatragear-backend`](https://github.com/mrshanshuvo/jatragear-backend)
 
-## Payment
-
-The frontend supports online payment integration with:
-
-* Stripe
-* SSLCommerz
-
-Users can view payment status and payment history from their account.
-
-## Rental Flow
-
-```text
-Browse Gear
-     ↓
-View Gear Details
-     ↓
-Select Rental Dates
-     ↓
-Place Order
-     ↓
-Checkout
-     ↓
-Make Payment
-     ↓
-Track Rental
-     ↓
-Return Gear
-     ↓
-Leave Review
-```
-
-## Dashboard Structure
-
-```text
-                    GearUp
-                      │
-        ┌─────────────┼─────────────┐
-        │             │             │
-    Customer       Provider       Admin
-        │             │             │
-        ▼             ▼             ▼
-   Browse Gear    Manage Gear    Manage Users
-   My Rentals     Manage Stock   Manage Gear
-   Payments       View Orders    Categories
-   Reviews        Update Status  Rentals
-   Profile
-```
-
-## Tech Stack
-
-* Next.js
-* React
-* TypeScript
-* Tailwind CSS
-* Redux Toolkit
-* RTK Query
-* REST API
-* JWT Authentication
-* Stripe
-* SSLCommerz
-
-## Project Structure
-
-```text
-gearup-frontend/
-├── public/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   ├── layouts/
-│   ├── hooks/
-│   ├── lib/
-│   ├── services/
-│   ├── store/
-│   ├── types/
-│   └── utils/
-├── .env.local
-├── package.json
-├── next.config.js
-├── tsconfig.json
-└── README.md
-```
-
-## Getting Started
-
-### 1. Clone the repository
+## Installation & Setup
 
 ```bash
-git clone https://github.com/mrshanshuvo/gearup-frontend.git
-cd gearup-frontend
-```
-
-### 2. Install dependencies
-
-```bash
+git clone https://github.com/mrshanshuvo/jatragear-frontend.git
+cd jatragear-frontend
 npm install
 ```
 
-### 3. Configure environment variables
+Create `.env.local` with the backend API URL:
 
-Create a `.env.local` file and add the required configuration.
-
-```env
-NEXT_PUBLIC_API_URL=
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+```ini
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
 ```
 
-Add any additional environment variables required by your implementation.
-
-### 4. Run the development server
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the application at:
+## Environment Variables
 
-```text
-http://localhost:3000
-```
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Yes | Base URL of the GearUp backend API (`src/lib/axios.ts`) |
 
-## Backend Integration
+## Available Scripts
 
-The frontend communicates with the GearUp backend through REST APIs.
+| Script | Command | Description |
+| --- | --- | --- |
+| `dev` | `next dev` | Start Next.js development server |
+| `build` | `next build` | Build production bundle |
+| `start` | `next start` | Start production server |
+| `lint` | `eslint .` | Run ESLint |
+| `format` | `prettier --write .` | Format files with Prettier |
+| `format:check` | `prettier --check .` | Check Prettier formatting |
 
-Main API areas include:
+## Deployment
 
-* Authentication
-* Users
-* Gear
-* Categories
-* Rental Orders
-* Payments
-* Reviews
-* Provider Management
-* Admin Management
-
-## Responsive Design
-
-GearUp is designed to work across:
-
-* Mobile devices
-* Tablets
-* Laptops
-* Desktop screens
-
-## License
-
-This project is licensed under the [MIT License](./LICENSE).
+Configured for Vercel (`vercel.json`) with GitHub Actions CI (`.github/workflows/ci.yml`).
